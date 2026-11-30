@@ -64,7 +64,7 @@ Found a bug or have an idea? Open an [issue](../../issues).
 
 ## AI disclosure
 
-Much of this addon's code was written with the help of an AI coding assistant (Claude). It's tested in game and maintained by me, but it hasn't been audited line by line, so please report anything that misbehaves.
+Much of this addon's code was written with the help of an AI coding assistant (Claude). It's tested in game and maintained by me, but it hasn't been audited line by line. Any destructive behavior (updating bars, buying things, etc.) is human audited prior to release. Please report anything that misbehaves.
 
 ## Credits
 
