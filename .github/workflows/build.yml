@@ -1,0 +1,40 @@
+name: Package addon
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - '*'
+    paths-ignore:
+      - '.github/**'
+      - '**.md'
+
+jobs:
+  build:
+    if: github.repository == 'Avectus-WoW/QuickTarget'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: packager
+      queue: max
+
+    steps:
+      - name: Checkout addon
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Run luacheck
+        uses: BigWigsMods/luacheck@main
+        with:
+          args: -q
+
+      - name: Package
+        uses: BigWigsMods/packager@master
+        env:
+          CF_API_KEY: ${{ secrets.CF_API_KEY }}
+          WAGO_API_TOKEN: ${{ secrets.WAGO_API_TOKEN }}
+          WOWI_API_TOKEN: ${{ secrets.WOWI_API_TOKEN }}
+          GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}

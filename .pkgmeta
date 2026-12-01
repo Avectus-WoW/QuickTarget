@@ -1,0 +1,6 @@
+package-as: QuickTarget
+
+ignore:
+  - .github
+  - .luacheckrc
+  - .gitignore
