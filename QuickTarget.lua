@@ -524,7 +524,9 @@ end
 local function OnTargetFound()
 	if not UnitExists("target") or UnitIsDead("target") then return end
 	local name = UnitName("target")
-	local i = name and MatchTarget(name)
+	-- A secret name (12.x combat rules) can't be compared or lowered.
+	if issecretvalue and issecretvalue(name) then name = nil end
+	local i = type(name) == "string" and MatchTarget(name)
 	local icon = GetRaidTargetIndex("target") or (db.icon > 0 and db.icon or nil)
 	if i and icon then
 		-- A raid icon can only be on one mob at a time.

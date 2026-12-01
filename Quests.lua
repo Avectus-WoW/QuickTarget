@@ -140,16 +140,23 @@ end
 -- "%s slain: %d/%d" in the client's language, as a pattern.
 local slainPattern
 do
-	local fmt = rawget(_G, "QUEST_MONSTERS_KILLED") or "%s slain: %d/%d"
-	local p = fmt:gsub("([%(%)%.%+%-%*%?%[%]%^%$])", "%%%1")
+	local fmt = rawget(_G, "QUEST_MONSTERS_KILLED")
+	if type(fmt) ~= "string" then fmt = "%s slain: %d/%d" end
+	-- Positional specifiers ("%1$s slain: %2$d/%3$d") -> plain ones.
+	fmt = fmt:gsub("%%(%d+)%$", "%%")
+	-- Escape every magic character, % included, then turn the escaped
+	-- "%%s" / "%%d" back into captures.
+	local p = fmt:gsub("[%%%(%)%.%+%-%*%?%[%]%^%$]", "%%%0")
 	p = p:gsub("%%%%s", "(.+)"):gsub("%%%%d", "%%d+")
-	slainPattern = "^" .. p .. "$"
+	p = "^" .. p .. "$"
+	-- A client string this still can't handle falls back to the English lines below.
+	if pcall(string.match, "", p) then slainPattern = p end
 end
 
 --- Mob names from a "monster" objective line of the quest log.
 local function NameFromObjectiveLine(text)
 	if not text then return nil end
-	local name = text:match(slainPattern)
+	local name = (slainPattern and text:match(slainPattern))
 		or text:match("^(.-) slain: %d+/%d+$")
 		or text:match("^(.-) killed: %d+/%d+$")
 		or text:match("^(.-): %d+/%d+$")
@@ -162,6 +169,8 @@ local SMALL = { of = true, the = true, ["'s"] = true }
 
 local function NamesFromText(text, out)
 	if type(text) ~= "string" then return end
+	-- The clause pattern needs an end mark; objective text often has none.
+	text = text .. "."
 	for _, verb in ipairs(VERBS) do
 		for rest in text:gmatch(verb .. "%s+(.-)[%.;!\n]") do
 			for part in (rest .. ","):gsub("%s+and%s+", ","):gmatch("([^,]+),") do

@@ -16,7 +16,7 @@ globals = {
 -- WoW API and FrameXML globals the addon reads
 read_globals = {
 	"GetFileIDFromPath", "GetMacroIndexByName", "GetMacroBody", "EditMacro", "CreateMacro",
-    "C_AddOns",
+    "C_AddOns", "issecretvalue",
     "strtrim", "wipe",
     "C_Spell", "C_SpellBook", "C_Timer", "Enum",
     "CreateFrame", "UIParent", "GameTooltip", "DEFAULT_CHAT_FRAME", "InCombatLockdown", "IsShiftKeyDown",
