@@ -439,15 +439,27 @@ titleBar:EnableMouse(true)
 titleBar:RegisterForDrag("LeftButton")
 -- Rows are secure buttons, which makes the window protected: it can't be
 -- moved, shown, hidden or resized in combat. Layout changes wait for combat end.
-titleBar:SetScript("OnDragStart", function()
-	if not InCombatLockdown() then frame:StartMoving() end
-end)
-titleBar:SetScript("OnDragStop", function()
+-- A drag that began before combat and is released in it can't be stopped
+-- until combat ends (StopMovingOrSizing is protected then too).
+local moving, stopAfterCombat = false, false
+local function FinishMove()
+	stopAfterCombat = false
+	if not moving then return end
+	if InCombatLockdown() then
+		stopAfterCombat = true
+		return
+	end
+	moving = false
 	frame:StopMovingOrSizing()
-	if InCombatLockdown() then return end
 	local point, _, relPoint, x, y = frame:GetPoint()
 	db.pos = { point, relPoint, x, y }
+end
+titleBar:SetScript("OnDragStart", function()
+	if moving or InCombatLockdown() then return end
+	moving = true
+	frame:StartMoving()
 end)
+titleBar:SetScript("OnDragStop", FinishMove)
 
 local titleBg = titleBar:CreateTexture(nil, "BACKGROUND")
 titleBg:SetAllPoints()
@@ -1174,6 +1186,7 @@ events:SetScript("OnEvent", function(_, event, arg1)
 			SyncUserMacro()
 		end)
 	elseif event == "PLAYER_REGEN_ENABLED" then
+		if stopAfterCombat then FinishMove() end
 		if pendingMacro then UpdateMacro() end
 		if userMacroPending then SyncUserMacro() end
 		if pendingLayout then Refresh() end

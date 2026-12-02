@@ -3,7 +3,7 @@
 ## Author: Avectus
 ## IconTexture: Interface\Icons\Ability_Hunter_SniperShot
 ## Notes: Track mobs by name and find/mark/tag them with one keybind.
-## Version: 1.0.1
+## Version: 1.0.2
 ## AddonCompartmentFunc: QuickTarget_OnAddonCompartmentClick
 ## OptionalDeps: QuestieDB, EllesmereUIQuestTracker
 ## SavedVariablesPerCharacter: QuickTargetDB
